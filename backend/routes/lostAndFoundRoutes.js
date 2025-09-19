@@ -4,6 +4,7 @@ const {
   getAllItems,
   reportItem,
   claimItem,
+  reportItemWithImage,
   deleteItem
 } = require('../controllers/lostAndFoundController');
 const upload = require('../middleware/upload');
@@ -15,6 +16,7 @@ router.get('/', getAllItems);
 router.post('/', reportItem);
 router.put('/:id/claim', claimItem);
 router.post('/with-image', upload.single('image'), reportItemWithImage);
+
 
 // ✅ Delete restricted to admins
 router.delete('/:id', authenticate, authorize('admin'), deleteItem);

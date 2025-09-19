@@ -1,47 +1,26 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const lostAndFoundSchema = new mongoose.Schema({
-  title: {
-    type: String,
-    required: true,
-    trim: true
+const lostAndFoundSchema = new mongoose.Schema(
+  {
+    itemName: { type: String, required: true }, // keep consistent with frontend
+    description: { type: String, required: true },
+    location: { type: String, required: true },
+    status: { 
+      type: String, 
+      enum: ["lost", "found", "claimed"], 
+      default: "lost" 
+    },
+    reportedBy: { 
+      type: mongoose.Schema.Types.ObjectId, 
+      ref: "User", 
+      required: false // 🔑 optional for now, will be required after auth
+    },
+    claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    claimedAt: { type: Date },
+    date: { type: Date, default: Date.now }, // auto-assign current date
+    imageUrl: { type: String }
   },
-  description: {
-    type: String,
-    required: true,
-    trim: true
-  },
-  location: {
-    type: String,
-    required: true
-  },
-  date: {
-    type: Date,
-    required: true
-  },
-  image: {
-    type: String, // File name or URL
-    default: ''
-  },
-  status: {
-    type: String,
-    enum: ['lost', 'found', 'claimed'],
-    default: 'lost'
-  },
-  reportedBy: {
-    type: String, // Later link to user ID
-    required: true
-  },
-  claimedBy: {
-    type: String,
-    default: ''
-  },
-  claimedDate: {
-    type: Date
-  }
-}, {
-  timestamps: true
-});
+  { timestamps: true }
+);
 
-const LostAndFoundItem = mongoose.model('LostAndFoundItem', lostAndFoundSchema);
-module.exports = LostAndFoundItem;
+module.exports = mongoose.model("LostAndFoundItem", lostAndFoundSchema);

@@ -1,90 +1,81 @@
-// src/modules/lostAndFound/LostForm.js
 import React, { useState } from "react";
-import {
-  TextField,
-  MenuItem,
-  Button,
-  Grid,
-  Paper,
-  Typography,
-} from "@mui/material";
-import { addItem } from "./lostAndFoundService";
-
-const categories = ["electronics", "documents", "clothing", "books", "accessories", "other"];
-const types = ["lost", "found"];
+import { reportItem } from "./lostAndFoundService";
 
 const LostForm = () => {
   const [formData, setFormData] = useState({
-    title: "",
+    itemName: "",
     description: "",
-    category: "",
-    type: "lost",
     location: "",
-    date: "",
-    contactInfo: "",
+    status: "lost",
   });
+  const [image, setImage] = useState(null);
+  const [message, setMessage] = useState("");
 
   const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleFileChange = (e) => {
+    setImage(e.target.files[0]);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const newItem = {
-      ...formData,
-      reportedBy: "user123", // static user for now
-      status: "active",
-    };
-    await addItem(newItem);
-    setFormData({
-      title: "",
-      description: "",
-      category: "",
-      type: "lost",
-      location: "",
-      date: "",
-      contactInfo: "",
-    });
+    try {
+      const data = new FormData();
+      data.append("itemName", formData.itemName);
+      data.append("description", formData.description);
+      data.append("location", formData.location);
+      data.append("status", formData.status);
+      if (image) data.append("image", image);
+
+      const res = await reportItem(data);
+      setMessage("Item reported successfully ✅");
+      setFormData({ itemName: "", description: "", location: "", status: "lost" });
+    setImage(null);
+      console.log("Response:", res);
+    } catch (err) {
+      setMessage("Error reporting item ❌");
+    }
   };
 
   return (
-    <Paper sx={{ p: 3, mb: 4 }}>
-      <Typography variant="h6" gutterBottom>
-        Report a Lost/Found Item
-      </Typography>
+    <div>
+      <h2>Report Lost/Found Item</h2>
       <form onSubmit={handleSubmit}>
-        <Grid container spacing={2}>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Title" name="title" fullWidth required value={formData.title} onChange={handleChange} />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Category" name="category" select fullWidth required value={formData.category} onChange={handleChange}>
-              {categories.map((cat) => <MenuItem key={cat} value={cat}>{cat}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Type" name="type" select fullWidth required value={formData.type} onChange={handleChange}>
-              {types.map((type) => <MenuItem key={type} value={type}>{type}</MenuItem>)}
-            </TextField>
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField label="Date" name="date" type="date" fullWidth required InputLabelProps={{ shrink: true }} value={formData.date} onChange={handleChange} />
-          </Grid>
-          <Grid item xs={12}>
-            <TextField label="Location" name="location" fullWidth required value={formData.location} onChange={handleChange} />
-          </Grid>
-          <Grid item xs={12}>
-            <TextField label="Description" name="description" fullWidth multiline rows={3} value={formData.description} onChange={handleChange} />
-          </Grid>
-          <Grid item xs={12}>
-            <TextField label="Contact Info" name="contactInfo" fullWidth required value={formData.contactInfo} onChange={handleChange} />
-          </Grid>
-          <Grid item xs={12}>
-            <Button type="submit" variant="contained">Submit</Button>
-          </Grid>
-        </Grid>
+        <input
+          type="text"
+          name="itemName"
+          placeholder="Item Name"
+          value={formData.itemName}
+          onChange={handleChange}
+          required
+        />
+        <textarea
+          name="description"
+          placeholder="Description"
+          value={formData.description}
+          onChange={handleChange}
+        />
+        <input
+          type="text"
+          name="location"
+          placeholder="Location"
+          value={formData.location}
+          onChange={handleChange}
+        />
+        <select name="status" value={formData.status} onChange={handleChange}>
+          <option value="lost">Lost</option>
+          <option value="found">Found</option>
+        </select>
+        <input type="file" accept="image/*" onChange={handleFileChange} />
+        <button type="submit">Submit</button>
       </form>
-    </Paper>
+      {message && <p>{message}</p>}
+    </div>
   );
 };
 

@@ -139,6 +139,8 @@ const deleteItem = async (req, res) => {
 // @route   POST /api/lost/with-image
 const reportItemWithImage = async (req, res) => {
   try {
+    console.log("Incoming body:", req.body);
+    console.log("Incoming file:", req.file);
     const newItemData = {
       ...req.body,
       imageUrl: req.file ? `/uploads/${req.file.filename}` : null

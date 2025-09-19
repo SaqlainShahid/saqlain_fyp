@@ -13,7 +13,7 @@ const otpRateLimiter = rateLimit({
   legacyHeaders: false,
   // Fix for IPv6 issue - use email from body if available, otherwise fall back to IP
   keyGenerator: (req) => {
-    return req.body.email || req.ip;
+    return req.body.email || ipKeyGenerator(req);
   },
   // Skip successful requests from counting towards limit
   skipSuccessfulRequests: false

@@ -1,21 +1,32 @@
-// src/modules/lostAndFound/lostAndFoundService.js
-let mockData = [];
-let counter = 1;
+import axios from 'axios';
 
-export const getItems = async () => {
-  return mockData;
+const API_URL = 'http://localhost:5000/api/lost';
+
+// Get all items
+export const getAllItems = async (params) => {
+  const res = await axios.get(API_URL, { params });
+  return res.data;
 };
 
-export const addItem = async (item) => {
-  item.id = counter++;
-  mockData.push(item);
-};
+// Report item (with optional image)
+export async function reportItem(formData) {
+  const response = await fetch("http://localhost:5000/api/lost/with-image", {
+    method: "POST",
+    body: formData
+  });
 
-export const claimItem = async (itemId, userId) => {
-  const item = mockData.find((i) => i.id === itemId);
-  if (item && item.status === "active") {
-    item.claimedBy = userId;
-    item.claimedAt = new Date().toISOString();
-    item.status = "claimed";
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error("Error response:", errorText); // 🟢 add this
+    throw new Error("Error reporting item");
   }
+
+  return await response.json();
+}
+
+
+// Claim an item
+export const claimItem = async (id, userId) => {
+  const res = await axios.put(`${API_URL}/${id}/claim`, { userId });
+  return res.data;
 };

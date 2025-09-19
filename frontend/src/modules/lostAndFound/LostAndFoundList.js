@@ -2,14 +2,18 @@
 import React, { useEffect, useState } from "react";
 import { Typography } from "@mui/material";
 import LostItemCard from "./LostItemCard";
-import { getItems } from "./lostAndFoundService";
+import { getAllItems } from "./lostAndFoundService";
 
 const LostAndFoundList = () => {
   const [items, setItems] = useState([]);
 
   const loadItems = async () => {
-    const data = await getItems();
-    setItems(data);
+    try {
+      const data = await getAllItems();  // ✅ correct function
+      setItems(data.items);              // ✅ extract items array
+    } catch (error) {
+      console.error("Failed to load items:", error);
+    }
   };
 
   useEffect(() => {
@@ -22,7 +26,8 @@ const LostAndFoundList = () => {
         Reported Items
       </Typography>
       {items.map((item) => (
-        <LostItemCard key={item.id} item={item} onClaimed={loadItems} />
+        <LostItemCard key={item._id} item={item} onClaimed={loadItems} />
+        // ✅ backend uses "_id", not "id"
       ))}
     </>
   );

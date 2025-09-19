@@ -88,7 +88,6 @@ app.get('/health', (req, res) => {
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/lost', lostAndFoundRoutes);
-router.put('/:id/claim', claimItem); 
 
 // ✅ Fixed 404 handler (safe with path-to-regexp)
 app.use((req, res) => {
